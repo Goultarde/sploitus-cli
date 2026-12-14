@@ -9,13 +9,13 @@ import (
 	"github.com/scagogogo/sploitus-skills/pkg/types"
 )
 
-// TestE2E_SearchWithRealCookie 使用真实 Cookie 进行端到端测试
-// 需要设置环境变量 SPLOITUS_COOKIE（从浏览器复制）
-// 如果未设置环境变量，测试自动跳过
+// TestE2E_SearchWithRealCookie end-to-end test with a real cookie
+// Requires the SPLOITUS_COOKIE environment variable (copied from the browser)
+// The test is skipped when the variable is not set
 func TestE2E_SearchWithRealCookie(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量（从浏览器复制 Cookie）")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required (copy the cookie from your browser)")
 	}
 
 	client := NewClient()
@@ -24,7 +24,7 @@ func TestE2E_SearchWithRealCookie(t *testing.T) {
 		t.Fatalf("SetCookies failed: %v", err)
 	}
 
-	// 搜索 CVE 编号
+	// Search by CVE number
 	resp, err := client.Search("CVE-2025-1316", "exploits", "default", 0)
 	if err != nil {
 		t.Fatalf("Search failed: %v", err)
@@ -34,7 +34,7 @@ func TestE2E_SearchWithRealCookie(t *testing.T) {
 	}
 	t.Logf("Found %d total exploits", resp.ExploitsTotal)
 
-	// 验证返回的字段
+	// Check the returned fields
 	for _, exp := range resp.Exploits {
 		if exp.Title == "" {
 			t.Error("Exploit title should not be empty")
@@ -48,17 +48,17 @@ func TestE2E_SearchWithRealCookie(t *testing.T) {
 	}
 }
 
-// TestE2E_SearchByKeyword 使用真实 Cookie 搜索关键词
+// TestE2E_SearchByKeyword searches a keyword with a real cookie
 func TestE2E_SearchByKeyword(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
 	client.SetCookies(cookieStr)
 
-	// 搜索关键词
+	// Search by keyword
 	keywords := []string{"wordpress", "apache", "linux", "kernel"}
 	for _, kw := range keywords {
 		resp, err := client.Search(kw, "exploits", "default", 0)
@@ -73,11 +73,11 @@ func TestE2E_SearchByKeyword(t *testing.T) {
 	}
 }
 
-// TestE2E_SearchWithPagination 翻页端到端测试
+// TestE2E_SearchWithPagination end-to-end pagination test
 func TestE2E_SearchWithPagination(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
@@ -86,7 +86,7 @@ func TestE2E_SearchWithPagination(t *testing.T) {
 	p := client.NewPaginationHelper("CVE-2024", "exploits", "default")
 	p.SetPageSize(10)
 
-	// 第1页
+	// Page 1
 	page1, err := p.GetFirstPage()
 	if err != nil {
 		t.Fatalf("GetFirstPage failed: %v", err)
@@ -96,7 +96,7 @@ func TestE2E_SearchWithPagination(t *testing.T) {
 	}
 	t.Logf("Page 1: %d items, total: %d", len(page1.Exploits), page1.ExploitsTotal)
 
-	// 第2页
+	// Page 2
 	if p.HasMore() {
 		page2, err := p.GetNextPage()
 		if err != nil {
@@ -106,17 +106,17 @@ func TestE2E_SearchWithPagination(t *testing.T) {
 	}
 }
 
-// TestE2E_GetExploitDetail 获取漏洞详情端到端测试
+// TestE2E_GetExploitDetail end-to-end exploit detail test
 func TestE2E_GetExploitDetail(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
 	client.SetCookies(cookieStr)
 
-	// 先搜索一个已知的漏洞，获取其 ID
+	// Search a known exploit first to get its ID
 	resp, err := client.Search("CVE-2025-1316", "exploits", "default", 0)
 	if err != nil {
 		t.Fatalf("Search failed: %v", err)
@@ -125,7 +125,7 @@ func TestE2E_GetExploitDetail(t *testing.T) {
 		t.Skip("No results for CVE-2025-1316")
 	}
 
-	// 获取详情
+	// Fetch the details
 	exploitID := resp.Exploits[0].ID
 	detail, err := client.GetExploitDetail(exploitID)
 	if err != nil {
@@ -141,11 +141,11 @@ func TestE2E_GetExploitDetail(t *testing.T) {
 	}
 }
 
-// TestE2E_ExportJSON 导出端到端测试
+// TestE2E_ExportJSON end-to-end export test
 func TestE2E_ExportJSON(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
@@ -159,14 +159,14 @@ func TestE2E_ExportJSON(t *testing.T) {
 		t.Skip("No results for 'test'")
 	}
 
-	// 导出
+	// Export
 	outputPath := "/tmp/sploitus_e2e_export.json"
 	err = ExportJSON(resp, outputPath)
 	if err != nil {
 		t.Fatalf("ExportJSON failed: %v", err)
 	}
 
-	// 验证导出内容
+	// Check the exported content
 	data, err := os.ReadFile(outputPath)
 	if err != nil {
 		t.Fatalf("ReadFile failed: %v", err)
@@ -183,16 +183,16 @@ func TestE2E_ExportJSON(t *testing.T) {
 	t.Log("Export JSON verified successfully")
 }
 
-// TestE2E_ProxySearch 代理端到端测试
+// TestE2E_ProxySearch end-to-end proxy test
 func TestE2E_ProxySearch(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	proxyURL := os.Getenv("SPLOITUS_PROXY")
 	if proxyURL == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_PROXY 环境变量来测试代理")
+		t.Skip("SKIP: SPLOITUS_PROXY environment variable required to test the proxy")
 	}
 
 	client, err := NewClientWithProxy(proxyURL)
@@ -208,11 +208,11 @@ func TestE2E_ProxySearch(t *testing.T) {
 	t.Logf("Proxy search: %d results", resp.ExploitsTotal)
 }
 
-// TestE2E_SearchWithAllTypes 测试所有搜索类型
+// TestE2E_SearchWithAllTypes tests every search type
 func TestE2E_SearchWithAllTypes(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
@@ -233,17 +233,17 @@ func TestE2E_SearchWithAllTypes(t *testing.T) {
 	}
 }
 
-// TestE2E_SearchPayloadCommand 验证 payload 命令能获取源码
+// TestE2E_SearchPayloadCommand checks that the payload command can get source code
 func TestE2E_SearchPayloadCommand(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
 	client.SetCookies(cookieStr)
 
-	// 搜索有 POC 的漏洞
+	// Search an exploit that has a POC
 	resp, err := client.Search("CVE-2025-1316", "exploits", "default", 0)
 	if err != nil {
 		t.Fatalf("Search failed: %v", err)
@@ -252,7 +252,7 @@ func TestE2E_SearchPayloadCommand(t *testing.T) {
 		t.Skip("No results")
 	}
 
-	// 验证 source 字段包含 POC 内容
+	// Check that the source field holds the POC
 	pocFound := false
 	for _, exp := range resp.Exploits {
 		if strings.Contains(exp.Source, "git clone") || strings.Contains(exp.Source, "```") {
@@ -266,17 +266,17 @@ func TestE2E_SearchPayloadCommand(t *testing.T) {
 	}
 }
 
-// TestE2E_GetExploitDetailBySearch 验证通过搜索获取详情
+// TestE2E_GetExploitDetailBySearch checks fetching details through search
 func TestE2E_GetExploitDetailBySearch(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
 	client.SetCookies(cookieStr)
 
-	// 搜索结果应该包含所有需要的信息
+	// Search results should hold all the needed information
 	resp, err := client.Search("CVE-2025-1316", "exploits", "default", 0)
 	if err != nil {
 		t.Fatalf("Search failed: %v", err)
@@ -301,11 +301,11 @@ func TestE2E_GetExploitDetailBySearch(t *testing.T) {
 	}
 }
 
-// TestE2E_ListAllResults 自动翻页获取所有结果
+// TestE2E_ListAllResults fetches all results with automatic pagination
 func TestE2E_ListAllResults(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()
@@ -325,11 +325,11 @@ func TestE2E_ListAllResults(t *testing.T) {
 	}
 }
 
-// TestE2E_SearchByCVEOnly 纯 CVE 编号搜索
+// TestE2E_SearchByCVEOnly searches by CVE number only
 func TestE2E_SearchByCVEOnly(t *testing.T) {
 	cookieStr := os.Getenv("SPLOITUS_COOKIE")
 	if cookieStr == "" {
-		t.Skip("SKIP: 需要设置 SPLOITUS_COOKIE 环境变量")
+		t.Skip("SKIP: SPLOITUS_COOKIE environment variable required")
 	}
 
 	client := NewClient()

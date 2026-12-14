@@ -12,26 +12,26 @@ import (
 )
 
 func TestPaginationHelper(t *testing.T) {
-	// 设置测试数据
-	totalItems := 57   // 总条目数
-	pageSize := 10     // 页面大小
-	expectedPages := 6 // 预期总页数（向上取整）
+	// Test data
+	totalItems := 57   // total items
+	pageSize := 10     // page size
+	expectedPages := 6 // expected total pages (rounded up)
 
-	// 创建模拟服务器处理分页请求
+	// Mock server handling pagination requests
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// 解析请求体
+		// Parse the request body
 		var query types.SearchQuery
 		err := json.NewDecoder(r.Body).Decode(&query)
 		if err != nil {
-			t.Errorf("解析请求体失败: %v", err)
+			t.Errorf("failed to parse request body: %v", err)
 			http.Error(w, "Bad Request", http.StatusBadRequest)
 			return
 		}
 
-		// 获取偏移量
+		// Read the offset
 		offset := query.Offset
 
-		// 计算当前页应该返回的结果数
+		// Number of results this page should return
 		itemsInPage := pageSize
 		if offset+pageSize > totalItems {
 			itemsInPage = totalItems - offset
@@ -40,12 +40,12 @@ func TestPaginationHelper(t *testing.T) {
 			}
 		}
 
-		// 创建模拟响应
+		// Build the mock response
 		exploits := make([]types.Exploit, itemsInPage)
 		for i := 0; i < itemsInPage; i++ {
 			itemIndex := offset + i
 			exploits[i] = types.Exploit{
-				Title:     "测试漏洞 " + strconv.Itoa(itemIndex),
+				Title:     "Test exploit " + strconv.Itoa(itemIndex),
 				Score:     7.5,
 				Href:      "https://example.com/" + strconv.Itoa(itemIndex),
 				Type:      "test",
@@ -61,124 +61,124 @@ func TestPaginationHelper(t *testing.T) {
 			ExploitsTotal: totalItems,
 		}
 
-		// 返回JSON响应
+		// Return the JSON response
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
 	}))
 	defer server.Close()
 
-	// 创建客户端和分页助手
+	// Create the client and pagination helper
 	client := NewClient()
 	client.BaseURL = server.URL
 
-	paginator := client.NewPaginationHelper("测试查询", "exploits", "default")
+	paginator := client.NewPaginationHelper("test query", "exploits", "default")
 	paginator.SetPageSize(pageSize)
 
-	// 测试 GetFirstPage
+	// Test GetFirstPage
 	firstPage, err := paginator.GetFirstPage()
 	if err != nil {
-		t.Fatalf("GetFirstPage 失败: %v", err)
+		t.Fatalf("GetFirstPage failed: %v", err)
 	}
 
 	if len(firstPage.Exploits) != pageSize {
-		t.Errorf("第一页应该有 %d 个结果，实际有 %d 个", pageSize, len(firstPage.Exploits))
+		t.Errorf("first page should have %d results, got %d", pageSize, len(firstPage.Exploits))
 	}
 
 	if firstPage.ExploitsTotal != totalItems {
-		t.Errorf("总条目数应该是 %d，实际是 %d", totalItems, firstPage.ExploitsTotal)
+		t.Errorf("total items should be %d, got %d", totalItems, firstPage.ExploitsTotal)
 	}
 
-	// 测试 GetNextPage
+	// Test GetNextPage
 	secondPage, err := paginator.GetNextPage()
 	if err != nil {
-		t.Fatalf("GetNextPage 失败: %v", err)
+		t.Fatalf("GetNextPage failed: %v", err)
 	}
 
 	if len(secondPage.Exploits) != pageSize {
-		t.Errorf("第二页应该有 %d 个结果，实际有 %d 个", pageSize, len(secondPage.Exploits))
+		t.Errorf("second page should have %d results, got %d", pageSize, len(secondPage.Exploits))
 	}
 
 	if paginator.GetCurrentPosition() != pageSize {
-		t.Errorf("当前位置应该是 %d，实际是 %d", pageSize, paginator.GetCurrentPosition())
+		t.Errorf("current position should be %d, got %d", pageSize, paginator.GetCurrentPosition())
 	}
 
-	// 测试 GetPage
+	// Test GetPage
 	thirdPage, err := paginator.GetPage(3)
 	if err != nil {
-		t.Fatalf("GetPage 失败: %v", err)
+		t.Fatalf("GetPage failed: %v", err)
 	}
 
 	if len(thirdPage.Exploits) != pageSize {
-		t.Errorf("第三页应该有 %d 个结果，实际有 %d 个", pageSize, len(thirdPage.Exploits))
+		t.Errorf("third page should have %d results, got %d", pageSize, len(thirdPage.Exploits))
 	}
 
 	if paginator.GetCurrentPosition() != pageSize*2 {
-		t.Errorf("当前位置应该是 %d，实际是 %d", pageSize*2, paginator.GetCurrentPosition())
+		t.Errorf("current position should be %d, got %d", pageSize*2, paginator.GetCurrentPosition())
 	}
 
-	// 测试 GetPage 超出范围
+	// Test GetPage on the last page
 	lastPage, err := paginator.GetPage(6)
 	if err != nil {
-		t.Fatalf("GetPage 失败: %v", err)
+		t.Fatalf("GetPage failed: %v", err)
 	}
 
 	expectedLastPageItems := totalItems - pageSize*5
 	if len(lastPage.Exploits) != expectedLastPageItems {
-		t.Errorf("最后一页应该有 %d 个结果，实际有 %d 个", expectedLastPageItems, len(lastPage.Exploits))
+		t.Errorf("last page should have %d results, got %d", expectedLastPageItems, len(lastPage.Exploits))
 	}
 
-	// 测试超出范围的页面
+	// Test a page out of range
 	tooFarPage, err := paginator.GetPage(7)
 	if err != nil {
-		t.Fatalf("GetPage 失败: %v", err)
+		t.Fatalf("GetPage failed: %v", err)
 	}
 
 	if len(tooFarPage.Exploits) != 0 {
-		t.Errorf("超出范围的页面应该有 0 个结果，实际有 %d 个", len(tooFarPage.Exploits))
+		t.Errorf("out-of-range page should have 0 results, got %d", len(tooFarPage.Exploits))
 	}
 
-	// 测试 GetTotalPages
+	// Test GetTotalPages
 	totalPages, err := paginator.GetTotalPages()
 	if err != nil {
-		t.Fatalf("GetTotalPages 失败: %v", err)
+		t.Fatalf("GetTotalPages failed: %v", err)
 	}
 
 	if totalPages != expectedPages {
-		t.Errorf("总页数应该是 %d，实际是 %d", expectedPages, totalPages)
+		t.Errorf("total pages should be %d, got %d", expectedPages, totalPages)
 	}
 
-	// 测试 Reset
+	// Test Reset
 	paginator.Reset()
 	if paginator.GetCurrentPosition() != 0 {
-		t.Errorf("Reset 后当前位置应该是 0，实际是 %d", paginator.GetCurrentPosition())
+		t.Errorf("current position should be 0 after Reset, got %d", paginator.GetCurrentPosition())
 	}
 
-	// 测试页面信息
+	// Test page info
 	pageInfo := paginator.GetPageInfo()
 	if pageInfo == "" {
-		t.Error("GetPageInfo 不应该返回空字符串")
+		t.Error("GetPageInfo should not return an empty string")
 	}
 
-	// 测试获取所有结果
+	// Test fetching all results
 	allResults, err := paginator.GetAllResults()
 	if err != nil {
-		t.Fatalf("GetAllResults 失败: %v", err)
+		t.Fatalf("GetAllResults failed: %v", err)
 	}
 
 	if len(allResults) != totalItems {
-		t.Errorf("所有结果应该有 %d 个，实际有 %d 个", totalItems, len(allResults))
+		t.Errorf("all results should have %d items, got %d", totalItems, len(allResults))
 	}
 }
 
 func TestEnPaginationHelper(t *testing.T) {
-	// 设置测试数据
-	totalItems := 37   // 总条目数
-	pageSize := 5      // 页面大小
-	expectedPages := 8 // 预期总页数（向上取整）
+	// Test data
+	totalItems := 37   // total items
+	pageSize := 5      // page size
+	expectedPages := 8 // expected total pages (rounded up)
 
-	// 创建模拟服务器处理分页请求
+	// Mock server handling pagination requests
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// 解析请求体
+		// Parse the request body
 		var query types.SearchQuery
 		err := json.NewDecoder(r.Body).Decode(&query)
 		if err != nil {
@@ -187,10 +187,10 @@ func TestEnPaginationHelper(t *testing.T) {
 			return
 		}
 
-		// 获取偏移量
+		// Read the offset
 		offset := query.Offset
 
-		// 计算当前页应该返回的结果数
+		// Number of results this page should return
 		itemsInPage := pageSize
 		if offset+pageSize > totalItems {
 			itemsInPage = totalItems - offset
@@ -199,7 +199,7 @@ func TestEnPaginationHelper(t *testing.T) {
 			}
 		}
 
-		// 创建模拟响应
+		// Build the mock response
 		exploits := make([]types.Exploit, itemsInPage)
 		for i := 0; i < itemsInPage; i++ {
 			itemIndex := offset + i
@@ -220,20 +220,20 @@ func TestEnPaginationHelper(t *testing.T) {
 			ExploitsTotal: totalItems,
 		}
 
-		// 返回JSON响应
+		// Return the JSON response
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(response)
 	}))
 	defer server.Close()
 
-	// 创建客户端和分页助手
+	// Create the client and pagination helper
 	client := NewClient()
 	client.BaseURL = server.URL
 
 	paginator := client.NewEnPaginationHelper("test query", "exploits", "default")
 	paginator.SetPageSize(pageSize)
 
-	// 测试 GetFirstPage
+	// Test GetFirstPage
 	firstPage, err := paginator.GetFirstPage()
 	if err != nil {
 		t.Fatalf("GetFirstPage failed: %v", err)
@@ -243,7 +243,7 @@ func TestEnPaginationHelper(t *testing.T) {
 		t.Errorf("First page should have %d results, got %d", pageSize, len(firstPage.Exploits))
 	}
 
-	// 测试 GetTotalPages
+	// Test GetTotalPages
 	totalPages, err := paginator.GetTotalPages()
 	if err != nil {
 		t.Fatalf("GetTotalPages failed: %v", err)
@@ -253,13 +253,13 @@ func TestEnPaginationHelper(t *testing.T) {
 		t.Errorf("Total pages should be %d, got %d", expectedPages, totalPages)
 	}
 
-	// 测试 GetPageInfo
+	// Test GetPageInfo
 	pageInfo := paginator.GetPageInfo()
 	if pageInfo == "" {
 		t.Error("GetPageInfo should not return an empty string")
 	}
 
-	// 测试剩余方法覆盖
+	// Cover the remaining methods
 	paginator2 := client.NewEnPaginationHelper("test query", "exploits", "default")
 	paginator2.SetPageSize(pageSize)
 
@@ -413,7 +413,7 @@ func TestPaginationGetPageInfo_UnknownTotal(t *testing.T) {
 	client := NewClient()
 	p := client.NewPaginationHelper("test", "exploits", "default")
 	info := p.GetPageInfo()
-	if !strings.Contains(info, "未知") && !strings.Contains(info, "unknown") {
+	if !strings.Contains(info, "unknown") {
 		t.Errorf("GetPageInfo with unknown total should indicate unknown, got: %s", info)
 	}
 }

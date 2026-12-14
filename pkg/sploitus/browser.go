@@ -12,34 +12,34 @@ import (
 	"github.com/scagogogo/sploitus-skills/pkg/types"
 )
 
-// BrowserSearcher 使用真实浏览器执行搜索
+// BrowserSearcher runs searches through a real browser
 type BrowserSearcher struct {
 	launcher *launcher.Launcher
 	browser  *rod.Browser
 	debug    bool
 }
 
-// NewBrowserSearcher 创建一个新的浏览器搜索器
+// NewBrowserSearcher creates a new browser searcher
 func NewBrowserSearcher(debug bool) (*BrowserSearcher, error) {
-	// 设置无头浏览器
+	// Configure the headless browser
 	l := launcher.New().
-		Headless(!debug). // 调试模式下显示浏览器窗口
-		Devtools(false).  // 关闭DevTools
-		UserDataDir("").  // 不使用用户数据目录
-		NoSandbox(true).  // 禁用沙箱（在某些环境中可能需要）
-		Proxy("")         // 不使用代理
+		Headless(!debug). // Show the browser window in debug mode
+		Devtools(false).  // Disable DevTools
+		UserDataDir("").  // No user data directory
+		NoSandbox(true).  // Disable the sandbox (needed in some environments)
+		Proxy("")         // No proxy
 
 	url := l.MustLaunch()
 
-	// 创建浏览器
+	// Create the browser
 	browser := rod.New().
 		ControlURL(url).
 		Trace(debug)
 
-	// 连接浏览器
+	// Connect to the browser
 	err := browser.Connect()
 	if err != nil {
-		return nil, fmt.Errorf("连接浏览器失败: %w", err)
+		return nil, fmt.Errorf("failed to connect to browser: %w", err)
 	}
 
 	return &BrowserSearcher{
@@ -49,73 +49,73 @@ func NewBrowserSearcher(debug bool) (*BrowserSearcher, error) {
 	}, nil
 }
 
-// Close 关闭浏览器
+// Close closes the browser
 func (bs *BrowserSearcher) Close() error {
 	return bs.browser.Close()
 }
 
-// Search 使用浏览器执行搜索并获取结果
+// Search runs a search in the browser and returns the results
 func (bs *BrowserSearcher) Search(query string, searchType string, sort string, offset int) (*types.SearchResponse, error) {
-	// 创建页面
+	// Create a page
 	page, err := bs.browser.Page(proto.TargetCreateTarget{URL: "about:blank"})
 	if err != nil {
-		return nil, fmt.Errorf("创建页面失败: %w", err)
+		return nil, fmt.Errorf("failed to create page: %w", err)
 	}
 	defer page.Close()
 
-	// 设置自定义Headers
+	// Set custom headers
 	page.MustEvalOnNewDocument(`() => {
 		Object.defineProperty(navigator, 'webdriver', {get: () => false});
 	}`)
 
-	// 先访问主页以获取CloudFlare clearance
-	fmt.Println("正在访问Sploitus主页...")
+	// Visit the home page first to get CloudFlare clearance
+	fmt.Println("Visiting the Sploitus home page...")
 	if err := page.Navigate(DefaultBaseURL); err != nil {
-		return nil, fmt.Errorf("导航到Sploitus主页失败: %w", err)
+		return nil, fmt.Errorf("failed to navigate to the Sploitus home page: %w", err)
 	}
 
-	// 等待CloudFlare验证完成（使用智能等待替代固定Sleep）
-	fmt.Println("等待CloudFlare验证...")
+	// Wait for the CloudFlare check to finish (smart wait instead of a fixed sleep)
+	fmt.Println("Waiting for CloudFlare verification...")
 	_ = page.WaitStable(2 * time.Second)
 
-	// 等待页面加载完成
+	// Wait for the page to finish loading
 	if err := page.WaitLoad(); err != nil {
-		// 再给一次机会，可能CF还没完成
+		// Give it one more chance, CloudFlare may not be done yet
 		time.Sleep(3 * time.Second)
 		if err := page.WaitLoad(); err != nil {
-			return nil, fmt.Errorf("等待页面加载完成失败: %w", err)
+			return nil, fmt.Errorf("failed waiting for page load: %w", err)
 		}
 	}
 
-	// 现在尝试进行搜索
-	fmt.Printf("正在搜索: %s\n", query)
+	// Now run the search
+	fmt.Printf("Searching: %s\n", query)
 
-	// 查找搜索框并输入查询
+	// Find the search box and type the query
 	searchBox := page.MustElement("input[type='text']")
 	searchBox.MustInput(query)
 	time.Sleep(1 * time.Second)
 
-	// 按Enter键触发搜索
+	// Press Enter to trigger the search
 	searchBox.MustType(input.Enter)
-	fmt.Println("已触发搜索，等待结果...")
+	fmt.Println("Search submitted, waiting for results...")
 
-	// 等待搜索结果加载（使用智能等待替代固定Sleep）
+	// Wait for search results to load (smart wait instead of a fixed sleep)
 	_ = page.WaitStable(3 * time.Second)
 
-	// 直接从页面提取结果
-	fmt.Println("正在从页面提取搜索结果...")
+	// Extract results directly from the page
+	fmt.Println("Extracting search results from the page...")
 	exploits := bs.extractResultsFromPage(page)
 	if exploits != nil && len(exploits.Exploits) > 0 {
-		fmt.Printf("成功提取到 %d 条结果\n", len(exploits.Exploits))
+		fmt.Printf("Extracted %d results\n", len(exploits.Exploits))
 		return exploits, nil
 	}
 
-	return nil, fmt.Errorf("获取搜索结果失败: 无法从页面提取数据")
+	return nil, fmt.Errorf("failed to get search results: could not extract data from the page")
 }
 
-// extractResultsFromPage 从页面中提取搜索结果
+// extractResultsFromPage extracts search results from the page
 func (bs *BrowserSearcher) extractResultsFromPage(page *rod.Page) *types.SearchResponse {
-	// 等待结果列表出现
+	// Wait for the result list to appear
 	selectors := []string{
 		"a[href*='/exploit?id=']",
 		".text-default",
@@ -127,14 +127,14 @@ func (bs *BrowserSearcher) extractResultsFromPage(page *rod.Page) *types.SearchR
 	var resultItems []*rod.Element
 	var err error
 
-	// 尝试每个选择器
+	// Try each selector
 	for _, selector := range selectors {
 		resultItems, err = page.Elements(selector)
 		if err == nil && len(resultItems) > 0 {
 			if bs.debug {
-				fmt.Printf("使用选择器 %s 找到 %d 个元素\n", selector, len(resultItems))
+				fmt.Printf("Selector %s matched %d elements\n", selector, len(resultItems))
 			}
-			// 处理链接选择器
+			// Handle the link selector
 			if selector == "a[href*='/exploit?id=']" {
 				exploits := extractExploitsFromLinks(resultItems)
 				if len(exploits) > 0 {
@@ -150,16 +150,16 @@ func (bs *BrowserSearcher) extractResultsFromPage(page *rod.Page) *types.SearchR
 
 	if len(resultItems) == 0 {
 		if bs.debug {
-			fmt.Println("没有找到任何结果项")
+			fmt.Println("No result items found")
 			html, _ := page.HTML()
 			if len(html) > 500 {
-				fmt.Printf("页面HTML片段: %s...\n", html[:500])
+				fmt.Printf("Page HTML snippet: %s...\n", html[:500])
 			}
 		}
 		return nil
 	}
 
-	// 提取每个结果
+	// Extract each result
 	var exploits []types.Exploit
 	for _, item := range resultItems {
 		exploit := extractExploitFromCard(item)
@@ -174,7 +174,7 @@ func (bs *BrowserSearcher) extractResultsFromPage(page *rod.Page) *types.SearchR
 	}
 }
 
-// extractExploitsFromLinks 从链接元素列表提取漏洞信息
+// extractExploitsFromLinks extracts exploit info from a list of link elements
 func extractExploitsFromLinks(items []*rod.Element) []types.Exploit {
 	var exploits []types.Exploit
 	for _, item := range items {
@@ -198,8 +198,8 @@ func extractExploitsFromLinks(items []*rod.Element) []types.Exploit {
 	return exploits
 }
 
-// parseExploitIDFromHref 从CSS选择器属性href中提取漏洞ID
-// 例如: "/exploit?id=0147E6AA-6963-51CE-90F9-420346FA917B" → "0147E6AA-6963-51CE-90F9-420346FA917B"
+// parseExploitIDFromHref extracts the exploit ID from an href attribute
+// e.g. "/exploit?id=0147E6AA-6963-51CE-90F9-420346FA917B" → "0147E6AA-6963-51CE-90F9-420346FA917B"
 func parseExploitIDFromHref(href string) string {
 	if strings.Contains(href, "id=") {
 		parts := strings.Split(href, "id=")
@@ -210,7 +210,7 @@ func parseExploitIDFromHref(href string) string {
 	return ""
 }
 
-// extractExploitFromCard 从卡片元素提取漏洞信息
+// extractExploitFromCard extracts exploit info from a card element
 func extractExploitFromCard(item *rod.Element) types.Exploit {
 	var exploit types.Exploit
 

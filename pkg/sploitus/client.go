@@ -35,7 +35,7 @@ func NewClient() *Client {
 			Timeout: DefaultTimeout,
 		},
 		UserAgent:      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-		AcceptLanguage: "zh-CN,zh;q=0.9",
+		AcceptLanguage: "en-US,en;q=0.9",
 	}
 }
 
@@ -62,7 +62,7 @@ func NewClientWithProxy(proxyURL string) (*Client, error) {
 		BaseURL:        DefaultBaseURL,
 		HTTPClient:     httpClient,
 		UserAgent:      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
-		AcceptLanguage: "zh-CN,zh;q=0.9",
+		AcceptLanguage: "en-US,en;q=0.9",
 	}, nil
 }
 
@@ -138,7 +138,7 @@ func (c *Client) SearchWithQuery(searchQuery *types.SearchQuery) (*types.SearchR
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	// 设置更多模拟真实浏览器的请求头
+	// Set more headers that mimic a real browser
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Accept-Language", c.AcceptLanguage)
 	req.Header.Set("Cache-Control", "no-cache")
@@ -156,7 +156,7 @@ func (c *Client) SearchWithQuery(searchQuery *types.SearchQuery) (*types.SearchR
 	req.Header.Set("Priority", "u=1, i")
 	req.Header.Set("X-Requested-With", "XMLHttpRequest")
 
-	// 添加Cookies
+	// Add cookies
 	for _, cookie := range c.Cookies {
 		req.AddCookie(cookie)
 	}
@@ -168,7 +168,7 @@ func (c *Client) SearchWithQuery(searchQuery *types.SearchQuery) (*types.SearchR
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		// 读取错误响应
+		// Read the error response
 		errorBody, _ := io.ReadAll(resp.Body)
 		return nil, fmt.Errorf("API returned non-200 status code: %d, response: %s", resp.StatusCode, string(errorBody))
 	}

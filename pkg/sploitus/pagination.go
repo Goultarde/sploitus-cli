@@ -6,10 +6,10 @@ import (
 	"github.com/scagogogo/sploitus-skills/pkg/types"
 )
 
-// DefaultPageSize 是每页默认的结果数量
+// DefaultPageSize is the default number of results per page
 const DefaultPageSize = 20
 
-// PaginationHelper 提供分页功能的辅助结构体
+// PaginationHelper provides helper functions for pagination
 type PaginationHelper struct {
 	client     *Client
 	query      string
@@ -20,7 +20,7 @@ type PaginationHelper struct {
 	currentPos int
 }
 
-// NewPaginationHelper 创建一个新的分页辅助器
+// NewPaginationHelper creates a new pagination helper
 func (c *Client) NewPaginationHelper(query string, searchType string, sort string) *PaginationHelper {
 	return &PaginationHelper{
 		client:     c,
@@ -28,12 +28,12 @@ func (c *Client) NewPaginationHelper(query string, searchType string, sort strin
 		searchType: searchType,
 		sort:       sort,
 		pageSize:   DefaultPageSize,
-		totalItems: -1, // 表示尚未获取总数
+		totalItems: -1, // indicates total count is not fetched yet
 		currentPos: 0,
 	}
 }
 
-// SetPageSize 设置每页结果数量
+// SetPageSize sets the number of results per page
 func (p *PaginationHelper) SetPageSize(pageSize int) *PaginationHelper {
 	if pageSize > 0 {
 		p.pageSize = pageSize
@@ -41,13 +41,13 @@ func (p *PaginationHelper) SetPageSize(pageSize int) *PaginationHelper {
 	return p
 }
 
-// GetFirstPage 获取第一页结果
+// GetFirstPage retrieves the first page of results
 func (p *PaginationHelper) GetFirstPage() (*types.SearchResponse, error) {
 	p.currentPos = 0
 	return p.client.Search(p.query, p.searchType, p.sort, p.currentPos)
 }
 
-// GetNextPage 获取下一页结果
+// GetNextPage retrieves the next page of results
 func (p *PaginationHelper) GetNextPage() (*types.SearchResponse, error) {
 	if p.totalItems >= 0 && p.currentPos >= p.totalItems {
 		return &types.SearchResponse{
@@ -62,16 +62,16 @@ func (p *PaginationHelper) GetNextPage() (*types.SearchResponse, error) {
 		return nil, err
 	}
 
-	// 更新总数
+	// Update total count
 	p.totalItems = resp.ExploitsTotal
 
 	return resp, nil
 }
 
-// GetPage 获取指定页码的结果（页码从1开始）
+// GetPage retrieves a specific page of results (page numbers start from 1)
 func (p *PaginationHelper) GetPage(pageNum int) (*types.SearchResponse, error) {
 	if pageNum < 1 {
-		return nil, fmt.Errorf("页码必须大于等于1")
+		return nil, fmt.Errorf("page number must be at least 1")
 	}
 
 	offset := (pageNum - 1) * p.pageSize
@@ -80,9 +80,9 @@ func (p *PaginationHelper) GetPage(pageNum int) (*types.SearchResponse, error) {
 	return p.client.Search(p.query, p.searchType, p.sort, offset)
 }
 
-// HasMore 检查是否还有更多结果
+// HasMore checks if there are more results available
 func (p *PaginationHelper) HasMore() bool {
-	// 如果还没有获取总数，假设还有更多
+	// If we haven't fetched the total count yet, assume there are more
 	if p.totalItems < 0 {
 		return true
 	}
@@ -90,9 +90,9 @@ func (p *PaginationHelper) HasMore() bool {
 	return p.currentPos < p.totalItems
 }
 
-// GetTotalPages 获取总页数
+// GetTotalPages returns the total number of pages
 func (p *PaginationHelper) GetTotalPages() (int, error) {
-	// 如果尚未获取总数，先获取第一页
+	// If total count hasn't been fetched yet, get the first page
 	if p.totalItems < 0 {
 		resp, err := p.GetFirstPage()
 		if err != nil {
@@ -101,14 +101,14 @@ func (p *PaginationHelper) GetTotalPages() (int, error) {
 		p.totalItems = resp.ExploitsTotal
 	}
 
-	// 计算总页数（向上取整）
+	// Calculate total pages (round up)
 	totalPages := (p.totalItems + p.pageSize - 1) / p.pageSize
 	return totalPages, nil
 }
 
-// GetAllResults 获取所有结果
+// GetAllResults retrieves all available results
 func (p *PaginationHelper) GetAllResults() ([]types.Exploit, error) {
-	// 重置位置确保从头开始
+	// Reset position to ensure we start from the beginning
 	p.currentPos = 0
 
 	var allExploits []types.Exploit
@@ -119,52 +119,52 @@ func (p *PaginationHelper) GetAllResults() ([]types.Exploit, error) {
 			return nil, err
 		}
 
-		// 更新总数
+		// Update total count
 		p.totalItems = resp.ExploitsTotal
 
-		// 添加结果
+		// Add results
 		allExploits = append(allExploits, resp.Exploits...)
 
-		// 检查是否所有结果都已获取
+		// Check if all results have been retrieved
 		if len(allExploits) >= p.totalItems || len(resp.Exploits) == 0 {
 			break
 		}
 
-		// 移动到下一页
+		// Move to next page
 		p.currentPos += p.pageSize
 	}
 
 	return allExploits, nil
 }
 
-// Reset 重置分页状态
+// Reset resets the pagination state
 func (p *PaginationHelper) Reset() {
 	p.currentPos = 0
 }
 
-// GetCurrentPosition 获取当前位置
+// GetCurrentPosition returns the current position (offset)
 func (p *PaginationHelper) GetCurrentPosition() int {
 	return p.currentPos
 }
 
-// GetCurrentPage 获取当前页码（从1开始）
+// GetCurrentPage returns the current page number (starting from 1)
 func (p *PaginationHelper) GetCurrentPage() int {
 	return (p.currentPos / p.pageSize) + 1
 }
 
-// GetPageSize 获取当前设置的页大小
+// GetPageSize returns the current page size setting
 func (p *PaginationHelper) GetPageSize() int {
 	return p.pageSize
 }
 
-// GetPageInfo 获取当前页信息的简明描述
+// GetPageInfo returns a concise description of the current page information
 func (p *PaginationHelper) GetPageInfo() string {
 	if p.totalItems < 0 {
-		return fmt.Sprintf("当前位置: %d, 页大小: %d, 总数: 未知", p.currentPos, p.pageSize)
+		return fmt.Sprintf("Position: %d, Page size: %d, Total: unknown", p.currentPos, p.pageSize)
 	}
 
 	currentPage := p.GetCurrentPage()
 	totalPages, _ := p.GetTotalPages()
 
-	return fmt.Sprintf("第 %d/%d 页, 总共 %d 条结果", currentPage, totalPages, p.totalItems)
+	return fmt.Sprintf("Page %d of %d, Total %d items", currentPage, totalPages, p.totalItems)
 }

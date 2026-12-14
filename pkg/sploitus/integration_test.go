@@ -13,10 +13,10 @@ import (
 )
 
 // ============================================================
-// 集成测试：使用 data/search.md 中的真实 API 响应数据
+// Integration tests: use the real API response data from data/search.md
 // ============================================================
 
-// realExploitResponse 是 data/search.md 中记录的真实 API 响应数据
+// realExploitResponse is the real API response recorded in data/search.md
 func realExploitResponse() *types.SearchResponse {
 	return &types.SearchResponse{
 		Exploits: []types.Exploit{
@@ -42,7 +42,7 @@ func realExploitResponse() *types.SearchResponse {
 	}
 }
 
-// mockSearchServer 创建一个模拟搜索服务器的辅助函数
+// mockSearchServer creates a mock search server
 func mockSearchServer(response *types.SearchResponse) *httptest.Server {
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" {
@@ -59,7 +59,7 @@ func mockSearchServer(response *types.SearchResponse) *httptest.Server {
 }
 
 // ============================================================
-// 1. 真实数据集成测试
+// 1. Real data integration tests
 // ============================================================
 
 func TestIntegration_RealDataSearch(t *testing.T) {
@@ -187,7 +187,7 @@ var readFile = func(path string) ([]byte, error) {
 }
 
 // ============================================================
-// 2. SearchQuery 变体测试
+// 2. SearchQuery variant tests
 // ============================================================
 
 func TestSearchQuery_ExploitsType(t *testing.T) {
@@ -319,14 +319,14 @@ func TestSearchQuery_WithUnicode(t *testing.T) {
 	client := NewClient()
 	client.BaseURL = server.URL
 
-	_, err := client.Search("漏洞 测试", "exploits", "default", 0)
+	_, err := client.Search("vulnérabilité ünïcode", "exploits", "default", 0)
 	if err != nil {
 		t.Fatalf("Search with unicode failed: %v", err)
 	}
 }
 
 // ============================================================
-// 3. SearchQuery 对象构造测试
+// 3. SearchQuery construction tests
 // ============================================================
 
 func TestSearchQuery_DefaultTitle(t *testing.T) {
@@ -377,7 +377,7 @@ func TestSearchQuery_EmptyQuery(t *testing.T) {
 }
 
 // ============================================================
-// 4. Exploit 字段完整性测试
+// 4. Exploit field completeness tests
 // ============================================================
 
 func TestExploit_AllFieldsPresent(t *testing.T) {
@@ -448,7 +448,7 @@ func TestExploit_LongID(t *testing.T) {
 
 func TestExploit_SourceContainsPOC(t *testing.T) {
 	exp := types.Exploit{Title: "POC Test", Score: 5.0, ID: "POC-1"}
-	// 模拟搜索API返回的source字段包含POC代码
+	// The mocked search API returns POC code in the source field
 	exp.Source = "#!/usr/bin/python\n# Exploit for CVE-2024-0001\nimport socket\n\ndef exploit():\n    s = socket.socket()\n    s.connect(('target', 80))\n    s.send(b'PAYLOAD')\n    s.close()\n"
 
 	if !strings.Contains(exp.Source, "import socket") {
@@ -471,7 +471,7 @@ func TestExploit_MultipleLanguageSource(t *testing.T) {
 }
 
 // ============================================================
-// 5. ExploitDetail 字段完整性测试
+// 5. ExploitDetail field completeness tests
 // ============================================================
 
 func TestExploitDetail_AllFields(t *testing.T) {
@@ -525,7 +525,7 @@ func TestExploitDetail_FromExploitConversion(t *testing.T) {
 }
 
 // ============================================================
-// 6. SearchResponse 数据完整性测试
+// 6. SearchResponse data completeness tests
 // ============================================================
 
 func TestSearchResponse_EmptyExploits(t *testing.T) {
@@ -574,7 +574,7 @@ func TestSearchResponse_LargeResultSet(t *testing.T) {
 }
 
 // ============================================================
-// 7. Client 行为测试
+// 7. Client behavior tests
 // ============================================================
 
 func TestClient_DefaultBaseURL(t *testing.T) {
@@ -644,7 +644,7 @@ func TestClient_MultipleRequests(t *testing.T) {
 }
 
 // ============================================================
-// 8. 错误处理测试
+// 8. Error handling tests
 // ============================================================
 
 func TestError_ServerError(t *testing.T) {
@@ -773,7 +773,7 @@ func TestError_ConnectionRefused(t *testing.T) {
 }
 
 // ============================================================
-// 9. 代理配置测试
+// 9. Proxy configuration tests
 // ============================================================
 
 func TestProxy_ValidURL(t *testing.T) {
@@ -830,7 +830,7 @@ func TestProxy_ClearProxy(t *testing.T) {
 }
 
 // ============================================================
-// 10. Pagination 集成测试
+// 10. Pagination integration tests
 // ============================================================
 
 func TestPagination_SequentialPages(t *testing.T) {
@@ -994,7 +994,7 @@ func TestPagination_GetAllEmpty(t *testing.T) {
 }
 
 // ============================================================
-// 11. 工具函数测试
+// 11. Utility function tests
 // ============================================================
 
 func TestDefaultSearchTypes_Contains(t *testing.T) {
@@ -1082,7 +1082,7 @@ func TestExportJSON_VerifyContent(t *testing.T) {
 }
 
 // ============================================================
-// 12. JSON 序列化测试
+// 12. JSON serialization tests
 // ============================================================
 
 func TestJSON_ExploitMarshalUnmarshal(t *testing.T) {
@@ -1158,7 +1158,7 @@ func TestJSON_ExploitDetailMarshal(t *testing.T) {
 }
 
 // ============================================================
-// 13. TypeScript 类型系统测试
+// 13. TypeScript type system tests
 // ============================================================
 
 func TestTypes_ExploitZeroValue(t *testing.T) {
@@ -1195,7 +1195,7 @@ func TestTypes_ExploitDetailZeroValue(t *testing.T) {
 }
 
 // ============================================================
-// 14. Parser 测试
+// 14. Parser tests
 // ============================================================
 
 func TestParseExploitIDFromHref_Standard(t *testing.T) {
@@ -1244,7 +1244,7 @@ func TestParseExploitIDFromHref_EmptyString(t *testing.T) {
 }
 
 // ============================================================
-// 15. SearchQuery 边界测试
+// 15. SearchQuery edge case tests
 // ============================================================
 
 func TestSearchQuery_MaxOffset(t *testing.T) {
@@ -1293,7 +1293,7 @@ func TestSearchQuery_AllSearchTypes(t *testing.T) {
 }
 
 // ============================================================
-// 16. OS 操作测试
+// 16. OS operation tests
 // ============================================================
 
 func TestExportJSON_CreateDir(t *testing.T) {
@@ -1337,7 +1337,7 @@ func TestSanitizeFilename_Dots(t *testing.T) {
 }
 
 // ============================================================
-// 17. EnPagination 补全测试
+// 17. EnPagination coverage tests
 // ============================================================
 
 func TestEnPagination_GetPageInfo(t *testing.T) {
@@ -1391,7 +1391,7 @@ func TestEnPagination_GetAllResultsWithLimit(t *testing.T) {
 }
 
 // ============================================================
-// 18. 并发安全测试
+// 18. Concurrency safety tests
 // ============================================================
 
 func TestClient_ConcurrentSearch(t *testing.T) {

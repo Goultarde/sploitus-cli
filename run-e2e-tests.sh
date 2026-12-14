@@ -1,29 +1,29 @@
 #!/bin/bash
 # run-e2e-tests.sh
-# 运行端到端真实测试的脚本
-# 用法:
-#   1. 在浏览器中打开 https://sploitus.com
-#   2. F12 > Application > Cookies > 复制所有 Cookie 字符串
-#   3. 运行: SPLOITUS_COOKIE="cookie_string" ./run-e2e-tests.sh
-#   4. （可选）设置代理: SPLOITUS_PROXY="http://localhost:8080" ./run-e2e-tests.sh
+# Script to run the real end-to-end tests
+# Usage:
+#   1. Open https://sploitus.com in your browser
+#   2. F12 > Application > Cookies > copy the whole cookie string
+#   3. Run: SPLOITUS_COOKIE="cookie_string" ./run-e2e-tests.sh
+#   4. (Optional) set a proxy: SPLOITUS_PROXY="http://localhost:8080" ./run-e2e-tests.sh
 
 set -e
 
 if [ -z "$SPLOITUS_COOKIE" ]; then
-    echo "❌ 请先设置 SPLOITUS_COOKIE 环境变量"
+    echo "❌ Please set the SPLOITUS_COOKIE environment variable first"
     echo ""
-    echo "使用方式:"
-    echo "  1. 在 Chrome 中打开 https://sploitus.com"
-    echo "  2. 按 F12 打开开发者工具"
-    echo "  3. 进入 Application > Cookies > sploitus.com"
-    echo "  4. 右键点击任意 Cookie > 复制所有 Cookie"
-    echo "  5. 运行:"
+    echo "Usage:"
+    echo "  1. Open https://sploitus.com in Chrome"
+    echo "  2. Press F12 to open the developer tools"
+    echo "  3. Go to Application > Cookies > sploitus.com"
+    echo "  4. Right-click any cookie > copy all cookies"
+    echo "  5. Run:"
     echo "     SPLOITUS_COOKIE='_ym_uid=...; cf_clearance=...' ./run-e2e-tests.sh"
     exit 1
 fi
 
-echo "🚀 运行端到端真实测试..."
-echo "Cookie 长度: ${#SPLOITUS_COOKIE} 字符"
+echo "🚀 Running real end-to-end tests..."
+echo "Cookie length: ${#SPLOITUS_COOKIE} characters"
 echo ""
 
 export SPLOITUS_COOKIE

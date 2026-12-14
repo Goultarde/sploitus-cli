@@ -1,10 +1,10 @@
 
 
-请求：
+Request:
 ```curl
 curl 'https://sploitus.com/search' \
   -H 'accept: application/json' \
-  -H 'accept-language: zh-CN,zh;q=0.9' \
+  -H 'accept-language: en-US,en;q=0.9' \
   -H 'cache-control: no-cache' \
   -H 'content-type: application/json' \
   -b '_ym_uid=1743360463972135790; _ym_d=1743360463; _ym_isad=1; cf_clearance=6IvGezkOrnZYwNQ0mbtujJPgig8jQ7cyIybccK3vDjE-1743360468-1.2.1.1-vYkSgIymV9AGXfPsy8GdxXFzRL_RwaXoiAfhY827lV4wOkQhOwa.u1mo2FJ4uo3i0xE2qJh5VSLZRxgX_TTCbMTE36gJnQGRbocmT14ZLvBSIzxRsU25SV9burCJp_EQr2VkY93xemXQL6mUGVX63DNYOscz3874_fpHy7JW4WJzQeUnUtfYcytw0tjKyPVB_aemeiPS6K3MSRg4HC1iNyxNYdFF_1Bru_X31VcY7NsL4Ns3bLSu0xZn11OWpargRP4JCGtDWGlTInZEY4IXShKZI0v2EVjbPza8pIJzDpBWqAS41SKB_asWLS.Wd9k2Z8pW.wYeColtC8FqWBKqWeyYRHpABoRjFfZBHQYwP0o; _ym_hostIndex=0-9%2C1-0' \
@@ -22,11 +22,11 @@ curl 'https://sploitus.com/search' \
   --data-raw '{"type":"exploits","sort":"default","query":" CVE-2025-1316","title":false,"offset":0}'
 ```
 
-翻页请求：
+Pagination request:
 ```curl
 curl 'https://sploitus.com/search' \
   -H 'accept: application/json' \
-  -H 'accept-language: zh-CN,zh;q=0.9' \
+  -H 'accept-language: en-US,en;q=0.9' \
   -H 'cache-control: no-cache' \
   -H 'content-type: application/json' \
   -b '_ym_uid=1743360463972135790; _ym_d=1743360463; _ym_isad=1; cf_clearance=6IvGezkOrnZYwNQ0mbtujJPgig8jQ7cyIybccK3vDjE-1743360468-1.2.1.1-vYkSgIymV9AGXfPsy8GdxXFzRL_RwaXoiAfhY827lV4wOkQhOwa.u1mo2FJ4uo3i0xE2qJh5VSLZRxgX_TTCbMTE36gJnQGRbocmT14ZLvBSIzxRsU25SV9burCJp_EQr2VkY93xemXQL6mUGVX63DNYOscz3874_fpHy7JW4WJzQeUnUtfYcytw0tjKyPVB_aemeiPS6K3MSRg4HC1iNyxNYdFF_1Bru_X31VcY7NsL4Ns3bLSu0xZn11OWpargRP4JCGtDWGlTInZEY4IXShKZI0v2EVjbPza8pIJzDpBWqAS41SKB_asWLS.Wd9k2Z8pW.wYeColtC8FqWBKqWeyYRHpABoRjFfZBHQYwP0o; _ym_hostIndex=0-30%2C1-0' \
@@ -44,7 +44,7 @@ curl 'https://sploitus.com/search' \
   --data-raw '{"type":"exploits","sort":"default","query":" CVE-2023-1234","title":false,"offset":20}'
 ```
 
-响应：
+Response:
 ```json
 {
     "exploits": [
