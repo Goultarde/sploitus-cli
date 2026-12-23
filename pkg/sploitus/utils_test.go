@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/scagogogo/sploitus-skills/pkg/types"
+	"github.com/Goultarde/sploitus-cli/pkg/types"
 )
 
 func TestExportJSON(t *testing.T) {

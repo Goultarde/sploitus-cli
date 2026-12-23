@@ -2,7 +2,7 @@
 
 [![Go Version](https://img.shields.io/badge/Go-1.23-blue)](https://go.dev/)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Go Report Card](https://goreportcard.com/badge/github.com/scagogogo/sploitus-skills)](https://goreportcard.com/report/github.com/scagogogo/sploitus-skills)
+[![Go Report Card](https://goreportcard.com/badge/github.com/Goultarde/sploitus-cli)](https://goreportcard.com/report/github.com/Goultarde/sploitus-cli)
 
 A command-line tool and Go library for searching, exporting, and downloading exploit data from the [Sploitus](https://sploitus.com) exploit database. Supports HTTP proxies, browser automation for CloudFlare bypass, pagination, and automatic payload saving with language-aware file extensions.
 
@@ -19,11 +19,19 @@ A command-line tool and Go library for searching, exporting, and downloading exp
 
 ## Installation
 
+### With go install
+
+```bash
+go install github.com/Goultarde/sploitus-cli/cmd/sploitus@latest
+```
+
+The `sploitus` binary is installed in `$(go env GOPATH)/bin`, which must be in your `PATH`.
+
 ### From Source
 
 ```bash
-git clone https://github.com/scagogogo/sploitus-skills.git
-cd sploitus-skills
+git clone https://github.com/Goultarde/sploitus-cli.git
+cd sploitus-cli
 go build -o sploitus ./cmd/sploitus
 ```
 
@@ -121,7 +129,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/scagogogo/sploitus-skills/pkg/sploitus"
+	"github.com/Goultarde/sploitus-cli/pkg/sploitus"
 )
 
 func main() {

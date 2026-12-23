@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/scagogogo/sploitus-skills/pkg/types"
+	"github.com/Goultarde/sploitus-cli/pkg/types"
 )
 
 // TestE2E_SearchWithRealCookie end-to-end test with a real cookie

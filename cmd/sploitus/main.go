@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/scagogogo/sploitus-skills/pkg/sploitus"
+	"github.com/Goultarde/sploitus-cli/pkg/sploitus"
 	"github.com/spf13/cobra"
 )
 

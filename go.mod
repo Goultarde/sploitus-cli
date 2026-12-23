@@ -1,4 +1,4 @@
-module github.com/scagogogo/sploitus-skills
+module github.com/Goultarde/sploitus-cli
 
 go 1.23.2
 

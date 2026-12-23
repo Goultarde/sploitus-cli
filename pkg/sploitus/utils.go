@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/scagogogo/sploitus-skills/pkg/types"
+	"github.com/Goultarde/sploitus-cli/pkg/types"
 )
 
 // ExportJSON exports the search results to a JSON file

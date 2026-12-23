@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/scagogogo/sploitus-skills/pkg/sploitus"
-	"github.com/scagogogo/sploitus-skills/pkg/types"
+	"github.com/Goultarde/sploitus-cli/pkg/sploitus"
+	"github.com/Goultarde/sploitus-cli/pkg/types"
 	"github.com/spf13/cobra"
 )
 

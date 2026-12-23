@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/scagogogo/sploitus-skills/pkg/sploitus"
+	"github.com/Goultarde/sploitus-cli/pkg/sploitus"
 )
 
 func main() {

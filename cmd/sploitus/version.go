@@ -22,6 +22,6 @@ var versionCmd = &cobra.Command{
 		fmt.Printf("Version: %s\n", Version)
 		fmt.Printf("Build date: %s\n", BuildDate)
 		fmt.Printf("Git Hash: %s\n", GitHash)
-		fmt.Println("\nProject: https://github.com/scagogogo/sploitus-skills")
+		fmt.Println("\nProject: https://github.com/Goultarde/sploitus-cli")
 	},
 }

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/scagogogo/sploitus-skills/pkg/types"
+	"github.com/Goultarde/sploitus-cli/pkg/types"
 )
 
 func TestNewClient(t *testing.T) {
