@@ -146,8 +146,11 @@ Examples:
 		} else {
 			fmt.Printf("\nRetrieved %d result summaries:\n", len(allExploits))
 			for i, exploit := range allExploits {
-				fmt.Printf("%d. %s (Score: %.1f, Type: %s)\n",
-					i+1, exploit.Title, exploit.Score, exploit.Type)
+				fmt.Printf("%s %s %s\n", bold(fmt.Sprintf("%d.", i+1)), cyan(exploit.Title),
+					dim("(Score: ")+scoreColor(exploit.Score)+dim(", Type: "+exploit.Type+")"))
+				if exploit.Href != "" {
+					fmt.Printf("   %s\n", link(exploit.Href))
+				}
 			}
 			fmt.Println("\nUse the --output parameter to save full results to a file")
 		}

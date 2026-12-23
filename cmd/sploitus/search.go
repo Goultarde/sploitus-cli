@@ -94,7 +94,7 @@ Examples:
 			return
 		}
 
-		fmt.Printf("Found %d exploits (total: %d)\n\n", len(results.Exploits), results.ExploitsTotal)
+		fmt.Println(green(fmt.Sprintf("Found %d exploits (total: %d)", len(results.Exploits), results.ExploitsTotal)) + "\n")
 		printResults(results.Exploits)
 
 		if results.ExploitsTotal > pageSize {
@@ -120,17 +120,17 @@ func init() {
 // printResults prints search results to the console
 func printResults(exploits []types.Exploit) {
 	for i, exploit := range exploits {
-		fmt.Printf("%d. %s\n", i+1, exploit.Title)
-		fmt.Printf("   ID: %s\n", exploit.ID)
-		fmt.Printf("   Score: %.1f\n", exploit.Score)
+		fmt.Printf("%s %s\n", bold(fmt.Sprintf("%d.", i+1)), cyan(exploit.Title))
+		fmt.Printf("   %s %s\n", dim("ID:"), exploit.ID)
+		fmt.Printf("   %s %s\n", dim("Score:"), scoreColor(exploit.Score))
 		if exploit.Type != "" {
-			fmt.Printf("   Type: %s\n", exploit.Type)
+			fmt.Printf("   %s %s\n", dim("Type:"), exploit.Type)
 		}
 		if exploit.Published != "" {
-			fmt.Printf("   Published: %s\n", exploit.Published)
+			fmt.Printf("   %s %s\n", dim("Published:"), exploit.Published)
 		}
 		if exploit.Href != "" {
-			fmt.Printf("   URL: %s\n", exploit.Href)
+			fmt.Printf("   %s %s\n", dim("URL:"), link(exploit.Href))
 		}
 		fmt.Println()
 	}

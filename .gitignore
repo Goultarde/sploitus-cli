@@ -4,7 +4,7 @@
 *.dll
 *.so
 *.dylib
-sploitus
+/sploitus
 sploitus.exe
 
 # Test binary, built with `go test -c`
