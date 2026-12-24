@@ -55,6 +55,9 @@ Examples:
 				fmt.Fprintf(os.Stderr, "Browser search failed: %v\n", err)
 				os.Exit(1)
 			}
+			if len(results.Exploits) > pageSize {
+				results.Exploits = results.Exploits[:pageSize]
+			}
 		} else {
 			client, err := createClient()
 			if err != nil {
@@ -62,14 +65,7 @@ Examples:
 				os.Exit(1)
 			}
 
-			pagination := client.NewPaginationHelper(query, searchType, sortType)
-			pagination.SetPageSize(pageSize)
-
-			if pageNumber == 1 {
-				results, err = pagination.GetFirstPage()
-			} else {
-				results, err = pagination.GetPage(pageNumber)
-			}
+			results, err = fetchPage(client, query, (pageNumber-1)*pageSize, pageSize)
 
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Search failed: %v\n", err)
@@ -115,6 +111,26 @@ func init() {
 	searchCmd.Flags().StringVarP(&searchOutputDir, "output", "o", "", "Output file path")
 	searchCmd.Flags().BoolVarP(&useBrowser, "browser", "b", false, "Use browser automation to search")
 	searchCmd.Flags().BoolVarP(&debugBrowser, "debug", "d", false, "Debug the browser")
+}
+
+// fetchPage collects up to size results from offset; the API returns a fixed 10 per request.
+func fetchPage(client *sploitus.Client, query string, offset, size int) (*types.SearchResponse, error) {
+	page := &types.SearchResponse{}
+	for len(page.Exploits) < size {
+		resp, err := client.Search(query, searchType, sortType, offset+len(page.Exploits))
+		if err != nil {
+			return nil, err
+		}
+		page.ExploitsTotal = resp.ExploitsTotal
+		page.Exploits = append(page.Exploits, resp.Exploits...)
+		if len(resp.Exploits) == 0 || offset+len(page.Exploits) >= resp.ExploitsTotal {
+			break
+		}
+	}
+	if len(page.Exploits) > size {
+		page.Exploits = page.Exploits[:size]
+	}
+	return page, nil
 }
 
 // printResults prints search results to the console
